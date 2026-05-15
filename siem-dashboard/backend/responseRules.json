@@ -1,0 +1,80 @@
+[
+  {
+    "id": "auto_block_critical_ip",
+    "name": "Block IP on Critical Alert",
+    "description": "Automatically block the source IP, create an investigation case, and notify admin when a critical severity alert fires",
+    "enabled": true,
+    "trigger": {
+      "severity": ["critical"],
+      "status": ["active"]
+    },
+    "actions": ["block_ip", "auto_create_case", "notify_admin", "generate_critical_alert"],
+    "cooldown_seconds": 300,
+    "tags": ["auto-response", "ip-block", "soar"]
+  },
+  {
+    "id": "flag_account_brute_force",
+    "name": "Flag Account on Brute Force",
+    "description": "Flag the targeted account and block IP when a brute force or credential stuffing attack is detected",
+    "enabled": true,
+    "trigger": {
+      "severity": ["critical", "high"],
+      "title_contains": ["Brute Force", "Multiple Failed Login", "Credential Stuffing"]
+    },
+    "actions": ["flag_account", "block_ip", "auto_create_case"],
+    "cooldown_seconds": 600,
+    "tags": ["auto-response", "account-protection", "soar"]
+  },
+  {
+    "id": "isolate_on_malware",
+    "name": "Isolate Host on Malware Detection",
+    "description": "Isolate the affected host, block IP, create a case, and notify admin when malware is detected",
+    "enabled": true,
+    "trigger": {
+      "severity": ["critical", "high"],
+      "title_contains": ["Malware", "C2 Communication", "Ransomware"]
+    },
+    "actions": ["block_ip", "isolate_host", "auto_create_case", "notify_admin", "generate_critical_alert"],
+    "cooldown_seconds": 900,
+    "tags": ["auto-response", "malware", "isolation", "soar"]
+  },
+  {
+    "id": "alert_on_exfiltration",
+    "name": "Critical Alert on Data Exfiltration",
+    "description": "Block IP, create a case, and notify admin when data exfiltration or lateral movement is detected",
+    "enabled": true,
+    "trigger": {
+      "severity": ["critical", "high"],
+      "title_contains": ["Exfiltration", "Data Staging", "Lateral Movement"]
+    },
+    "actions": ["block_ip", "auto_create_case", "notify_admin", "generate_critical_alert"],
+    "cooldown_seconds": 600,
+    "tags": ["auto-response", "data-protection", "soar"]
+  },
+  {
+    "id": "flag_on_privilege_escalation",
+    "name": "Flag Account on Privilege Escalation",
+    "description": "Flag the account and create a case when privilege escalation is attempted",
+    "enabled": true,
+    "trigger": {
+      "severity": ["critical", "high"],
+      "title_contains": ["Privilege Escalation", "Unauthorized Access"]
+    },
+    "actions": ["flag_account", "auto_create_case", "generate_critical_alert"],
+    "cooldown_seconds": 300,
+    "tags": ["auto-response", "privilege", "soar"]
+  },
+  {
+    "id": "rate_limit_high_traffic",
+    "name": "Rate Limit on High Traffic",
+    "description": "Apply rate limiting when high request volume or DDoS is detected from a single IP",
+    "enabled": true,
+    "trigger": {
+      "severity": ["medium", "high", "critical"],
+      "title_contains": ["High Request Volume", "DDoS", "Port Scan"]
+    },
+    "actions": ["rate_limit_ip"],
+    "cooldown_seconds": 120,
+    "tags": ["auto-response", "rate-limit", "soar"]
+  }
+]

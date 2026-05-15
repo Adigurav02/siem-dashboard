@@ -1,0 +1,329 @@
+[
+  {
+    "id": "credential_stuffing",
+    "name": "Credential Stuffing Attack",
+    "description": "Multiple failed logins from one IP followed by a successful login — classic credential stuffing pattern",
+    "enabled": true,
+    "severity": "critical",
+    "type": "correlation",
+    "mitre": ["T1110.004", "T1078"],
+    "window_seconds": 300,
+    "cooldown_seconds": 600,
+    "group_by": "source_ip",
+    "steps": [
+      {
+        "id": "step_failed_logins",
+        "label": "Multiple failed logins (>3)",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Failed Login", "failed_login", "auth_failure"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">", "value": 3 }
+      },
+      {
+        "id": "step_success",
+        "label": "Followed by successful login",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Successful Login", "successful_login"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 1 },
+        "must_follow": "step_failed_logins"
+      }
+    ],
+    "tags": ["authentication", "credential-stuffing", "account-takeover"]
+  },
+  {
+    "id": "brute_force_then_success",
+    "name": "Brute Force Followed by Account Access",
+    "description": "Detects failed-login bursts that are followed by a successful login from the same source within the configured window",
+    "enabled": true,
+    "severity": "critical",
+    "type": "correlation",
+    "mitre": ["T1110", "T1110.001", "T1078"],
+    "window_seconds": 600,
+    "cooldown_seconds": 900,
+    "group_by": "source_ip",
+    "steps": [
+      {
+        "id": "step_fail_burst",
+        "label": "Failed login burst (≥6 attempts)",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Failed Login", "failed_login", "auth_failure"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 6 }
+      },
+      {
+        "id": "step_successful_auth",
+        "label": "Successful login after failures",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Successful Login", "successful_login"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 1 },
+        "must_follow": "step_fail_burst"
+      }
+    ],
+    "tags": ["authentication", "brute-force", "sequence", "account-compromise"]
+  },
+  {
+    "id": "recon_then_exploit",
+    "name": "Reconnaissance Followed by Exploitation",
+    "description": "Port scan from an IP followed by a web attack from the same IP — indicates active exploitation after recon",
+    "enabled": true,
+    "severity": "critical",
+    "type": "correlation",
+    "mitre": ["T1595", "T1046", "T1190"],
+    "window_seconds": 600,
+    "cooldown_seconds": 900,
+    "group_by": "source_ip",
+    "steps": [
+      {
+        "id": "step_recon",
+        "label": "Port scan / reconnaissance",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Port Scan", "port_scan", "Reconnaissance"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 1 }
+      },
+      {
+        "id": "step_exploit",
+        "label": "Web attack attempt",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["SQL Injection Attempt", "XSS Attack", "HTTP Request", "web_attack"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 1 },
+        "must_follow": "step_recon"
+      }
+    ],
+    "tags": ["reconnaissance", "exploitation", "kill-chain"]
+  },
+  {
+    "id": "lateral_movement",
+    "name": "Lateral Movement Detected",
+    "description": "Successful login from one IP followed by logins from multiple different IPs using the same account — indicates lateral movement",
+    "enabled": true,
+    "severity": "critical",
+    "type": "correlation",
+    "mitre": ["T1021", "T1550", "T1078"],
+    "window_seconds": 600,
+    "cooldown_seconds": 900,
+    "group_by": "user",
+    "steps": [
+      {
+        "id": "step_initial_login",
+        "label": "Initial successful login",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Successful Login", "successful_login"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 1 }
+      },
+      {
+        "id": "step_multi_ip",
+        "label": "Logins from multiple distinct IPs (>2)",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Successful Login", "successful_login"] }
+        ],
+        "condition": { "type": "unique_count", "field": "source_ip", "operator": ">", "value": 2 },
+        "must_follow": "step_initial_login"
+      }
+    ],
+    "tags": ["lateral-movement", "account-compromise", "insider-threat"]
+  },
+  {
+    "id": "data_staging",
+    "name": "Data Staging and Exfiltration",
+    "description": "Privilege escalation attempt followed by large data transfer — indicates data staging before exfiltration",
+    "enabled": true,
+    "severity": "critical",
+    "type": "correlation",
+    "mitre": ["T1068", "T1548", "T1041", "T1048"],
+    "window_seconds": 900,
+    "cooldown_seconds": 1800,
+    "group_by": "source_ip",
+    "steps": [
+      {
+        "id": "step_priv_esc",
+        "label": "Privilege escalation or access denied (≥2)",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["permission_denied", "access_denied", "Unauthorized Access", "Privilege Escalation Attempt"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 2 }
+      },
+      {
+        "id": "step_data_transfer",
+        "label": "Large outbound data transfer",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Data Exfiltration", "data_transfer", "file_upload", "Suspicious Traffic"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 1 },
+        "must_follow": "step_priv_esc"
+      }
+    ],
+    "tags": ["exfiltration", "data-staging", "insider-threat"]
+  },
+  {
+    "id": "impossible_travel",
+    "name": "Impossible Travel Detected",
+    "description": "Successful login from one geographic location followed by login from a different location within a short time window",
+    "enabled": true,
+    "severity": "high",
+    "type": "correlation",
+    "mitre": ["T1078", "T1133"],
+    "window_seconds": 1800,
+    "cooldown_seconds": 3600,
+    "group_by": "user",
+    "steps": [
+      {
+        "id": "step_login_location_a",
+        "label": "Login from first location",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Successful Login", "successful_login"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 1 }
+      },
+      {
+        "id": "step_login_different_ip",
+        "label": "Login from different IP/location",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Successful Login", "successful_login"] }
+        ],
+        "condition": { "type": "unique_count", "field": "source_ip", "operator": ">", "value": 1 },
+        "must_follow": "step_login_location_a"
+      }
+    ],
+    "tags": ["impossible-travel", "account-compromise", "geo-anomaly"]
+  },
+  {
+    "id": "malware_c2",
+    "name": "Malware C2 Communication Pattern",
+    "description": "Malware detection followed by repeated outbound connections — indicates active C2 communication",
+    "enabled": true,
+    "severity": "critical",
+    "type": "correlation",
+    "mitre": ["T1071", "T1105"],
+    "window_seconds": 300,
+    "cooldown_seconds": 600,
+    "group_by": "source_ip",
+    "steps": [
+      {
+        "id": "step_malware_detect",
+        "label": "Malware signature detected",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Malware Detected", "malware_detected", "virus_found"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 1 }
+      },
+      {
+        "id": "step_outbound",
+        "label": "Repeated outbound connections (>3)",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Suspicious Traffic", "outbound_connection", "network_connection", "Network Connection"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">", "value": 3 },
+        "must_follow": "step_malware_detect"
+      }
+    ],
+    "tags": ["malware", "c2", "command-and-control"]
+  },
+  {
+    "id": "ddos_pattern",
+    "name": "DDoS Attack Pattern",
+    "description": "Rapid high-volume requests from a single source followed by service errors — indicates a volumetric denial-of-service attack",
+    "enabled": true,
+    "severity": "critical",
+    "type": "correlation",
+    "mitre": ["T1498", "T1499"],
+    "window_seconds": 60,
+    "cooldown_seconds": 300,
+    "group_by": "source_ip",
+    "steps": [
+      {
+        "id": "step_flood",
+        "label": "High-volume request flood (≥30 requests in 60s)",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["HTTP Request", "Network Connection", "Suspicious Traffic", "High Request Volume"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 30 }
+      },
+      {
+        "id": "step_errors",
+        "label": "Service errors triggered (≥5)",
+        "filters": [
+          { "field": "level", "operator": "eq", "value": "error" }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 5 },
+        "must_follow": "step_flood"
+      }
+    ],
+    "tags": ["ddos", "availability", "flood"]
+  },
+  {
+    "id": "port_scan_then_exploit",
+    "name": "Port Scan Followed by Service Exploitation",
+    "description": "Systematic port scanning followed by targeted connection attempts — attacker mapping services before exploitation",
+    "enabled": true,
+    "severity": "high",
+    "type": "correlation",
+    "mitre": ["T1046", "T1595", "T1190"],
+    "window_seconds": 120,
+    "cooldown_seconds": 600,
+    "group_by": "source_ip",
+    "steps": [
+      {
+        "id": "step_scan",
+        "label": "Port scan across multiple ports (>8 distinct ports)",
+        "filters": [],
+        "condition": { "type": "unique_count", "field": "destination_port", "operator": ">", "value": 8 }
+      },
+      {
+        "id": "step_targeted",
+        "label": "Targeted connection to specific service (≥3)",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Network Connection", "Unauthorized Access", "Failed Login", "Port Scan"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 3 },
+        "must_follow": "step_scan"
+      }
+    ],
+    "tags": ["reconnaissance", "port-scan", "exploitation", "kill-chain"]
+  },
+  {
+    "id": "multi_stage_attack",
+    "name": "Multi-Stage Attack Chain",
+    "description": "Three-stage attack: reconnaissance → authentication bypass → privilege escalation. Indicates a sophisticated, targeted intrusion.",
+    "enabled": true,
+    "severity": "critical",
+    "type": "correlation",
+    "mitre": ["T1595", "T1046", "T1110", "T1068", "T1548"],
+    "window_seconds": 900,
+    "cooldown_seconds": 1800,
+    "group_by": "source_ip",
+    "steps": [
+      {
+        "id": "step_recon_stage",
+        "label": "Stage 1: Reconnaissance",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Port Scan", "port_scan", "DNS Query"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 1 }
+      },
+      {
+        "id": "step_auth_bypass",
+        "label": "Stage 2: Authentication bypass attempt (≥3)",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Failed Login", "SQL Injection Attempt", "Brute Force Attack", "Unauthorized Access"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 3 },
+        "must_follow": "step_recon_stage"
+      },
+      {
+        "id": "step_priv_stage",
+        "label": "Stage 3: Privilege escalation",
+        "filters": [
+          { "field": "event_type", "operator": "in", "value": ["Privilege Escalation Attempt", "Successful Login", "Unauthorized Access"] }
+        ],
+        "condition": { "type": "threshold", "operator": ">=", "value": 1 },
+        "must_follow": "step_auth_bypass"
+      }
+    ],
+    "tags": ["kill-chain", "apt", "multi-stage", "targeted-attack"]
+  }
+]

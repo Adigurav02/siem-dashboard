@@ -1,0 +1,241 @@
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-brand-from) 0%, var(--color-brand-to) 100%);
+  padding: var(--space-5);
+  position: relative;
+  overflow: hidden;
+}
+
+.login-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+
+.login-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  padding: var(--space-10) var(--space-10);
+  width: 100%;
+  max-width: 440px;
+  position: relative;
+  animation: slideUp var(--ease-slow) both;
+}
+
+/* ─── Header ─────────────────────────────────────────────────────────────────── */
+.login-header {
+  text-align: center;
+  margin-bottom: var(--space-8);
+}
+
+.logo-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(135deg, var(--color-brand-from), var(--color-brand-to));
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-4);
+  box-shadow: 0 8px 24px rgba(79,70,229,.35);
+}
+
+.login-header h1 {
+  color: var(--color-text-primary);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  letter-spacing: -.4px;
+  margin-bottom: var(--space-1);
+}
+
+.login-header p {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: .4px;
+  text-transform: uppercase;
+}
+
+/* ─── Form ───────────────────────────────────────────────────────────────────── */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.form-group label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.form-group input {
+  padding: 11px var(--space-4);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+  color: var(--color-text-primary);
+  background: var(--color-surface-2);
+  transition: border-color var(--ease-fast), box-shadow var(--ease-fast), background var(--ease-fast);
+  outline: none;
+}
+
+.form-group input::placeholder { color: var(--color-text-muted); }
+
+.form-group input:focus {
+  border-color: var(--color-blue);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 3px rgba(59,130,246,.12);
+}
+
+/* ─── Error ──────────────────────────────────────────────────────────────────── */
+.login-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-red-light);
+  border: 1px solid var(--color-red-mid);
+  border-radius: var(--radius-md);
+  color: var(--color-red);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  animation: fadeIn var(--ease-base) both;
+}
+
+/* ─── Submit button ──────────────────────────────────────────────────────────── */
+.login-button {
+  background: linear-gradient(135deg, var(--color-brand-from), var(--color-brand-to));
+  color: #fff;
+  border: none;
+  padding: 13px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: transform var(--ease-spring), box-shadow var(--ease-base), opacity var(--ease-fast);
+  margin-top: var(--space-2);
+  letter-spacing: .2px;
+}
+
+.login-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(79,70,229,.4);
+}
+
+.login-button:active { transform: translateY(0); }
+
+.login-button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+/* ─── Demo credentials ───────────────────────────────────────────────────────── */
+.login-demo {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-soft);
+}
+
+.login-demo-label {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  margin-bottom: var(--space-3);
+  text-align: center;
+}
+
+.login-demo-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.demo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-2);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color var(--ease-fast), background var(--ease-fast), transform var(--ease-spring);
+}
+
+.demo-card:hover {
+  border-color: var(--color-blue);
+  background: var(--color-blue-light);
+  transform: translateY(-1px);
+}
+
+.demo-role-badge {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+
+.demo-role-badge.admin {
+  background: var(--color-purple-light);
+  color: var(--color-purple);
+}
+
+.demo-role-badge.analyst {
+  background: var(--color-blue-light);
+  color: var(--color-blue);
+}
+
+.demo-role-badge.manager {
+  background: var(--color-cyan-light);
+  color: var(--color-cyan);
+}
+
+.demo-role-badge.viewer {
+  background: var(--color-green-light);
+  color: var(--color-green);
+}
+
+.demo-email {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+}
+
+@media (max-width: 480px) {
+  .login-card { padding: var(--space-8) var(--space-6); }
+  .login-demo-cards { grid-template-columns: 1fr; }
+}
+
+/* ─── Theme toggle on login card ─────────────────────────────────────────────── */
+.login-theme-toggle {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+}
+
+/* Make the card position:relative so the absolute child works */
+.login-card {
+  position: relative;
+}

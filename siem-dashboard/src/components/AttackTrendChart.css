@@ -1,0 +1,122 @@
+.atc-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.atc-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.atc-axis-label {
+  font-size: 9px;
+  fill: var(--color-text-muted);
+  font-family: var(--font-mono);
+}
+
+.atc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  height: 180px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ─── Tooltip — tracks hovered column ───────────────────────────────────────── */
+.atc-tooltip {
+  position: absolute;
+  top: 8px;
+  background: var(--color-text-primary);
+  color: #fff;
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  min-width: 148px;
+  pointer-events: none;
+  animation: fadeIn 80ms ease both;
+  z-index: 20;
+  box-shadow: var(--shadow-lg);
+}
+
+.atc-tt-time {
+  font-size: var(--text-xs);
+  color: #94a3b8;
+  margin-bottom: var(--space-1);
+  font-family: var(--font-mono);
+}
+
+.atc-tt-total {
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+
+.atc-tt-total-num {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.atc-tt-total-label {
+  font-size: var(--text-xs);
+  color: #94a3b8;
+  margin-left: 4px;
+}
+
+.atc-tt-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.atc-tt-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.atc-tt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.atc-tt-key {
+  flex: 1;
+  color: #cbd5e1;
+}
+
+.atc-tt-val {
+  font-weight: var(--weight-semibold);
+  font-family: var(--font-mono);
+}
+
+/* ─── Legend ─────────────────────────────────────────────────────────────────── */
+.atc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+  justify-content: center;
+}
+
+.atc-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.atc-legend-dot {
+  width: 20px;
+  height: 3px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "brute_force",
+    "name": "Brute Force Authentication Attack",
+    "description": "Detects repeated failed authentication events from the same source within a short time window",
+    "enabled": true,
+    "severity": "high",
+    "mitre": ["T1110", "T1110.001"],
+    "condition": {
+      "type": "threshold",
+      "field": "failed_logins",
+      "operator": ">",
+      "value": 6,
+      "window_seconds": 120,
+      "group_by": "source_ip"
+    },
+    "filters": [
+      { "field": "event_type", "operator": "in", "value": ["Failed Login", "failed_login", "auth_failure"] }
+    ],
+    "cooldown_seconds": 300,
+    "tags": ["authentication", "brute-force"]
+  },
+  {
+    "id": "traffic_spike",
+    "name": "Traffic Spike Detected",
+    "description": "Detects sudden request-rate spikes compared with the previous time window for the same source",
+    "enabled": true,
+    "severity": "high",
+    "mitre": ["T1498", "T1499"],
+    "condition": {
+      "type": "rate_spike",
+      "window_seconds": 60,
+      "multiplier": 2.5,
+      "min_current_count": 40,
+      "group_by": "source_ip"
+    },
+    "filters": [
+      { "field": "event_type", "operator": "in", "value": ["HTTP Request", "Network Connection", "Suspicious Traffic"] }
+    ],
+    "cooldown_seconds": 120,
+    "tags": ["traffic", "spike", "dos"]
+  },
+  {
+    "id": "suspicious_login_pattern",
+    "name": "Suspicious Login Pattern",
+    "description": "Detects rapid successful logins for a user from multiple source IPs within a short interval",
+    "enabled": true,
+    "severity": "high",
+    "mitre": ["T1078", "T1133"],
+    "condition": {
+      "type": "unique_count",
+      "field": "source_ip",
+      "operator": ">=",
+      "value": 3,
+      "window_seconds": 300,
+      "group_by": "user"
+    },
+    "filters": [
+      { "field": "event_type", "operator": "in", "value": ["Successful Login", "successful_login"] }
+    ],
+    "cooldown_seconds": 600,
+    "tags": ["authentication", "account-compromise", "anomaly"]
+  },
+  {
+    "id": "port_scan",
+    "name": "Port Scan Detected",
+    "description": "Single IP accessing many distinct ports in a short window",
+    "enabled": true,
+    "severity": "medium",
+    "mitre": ["T1046", "T1595"],
+    "condition": {
+      "type": "unique_count",
+      "field": "destination_port",
+      "operator": ">",
+      "value": 10,
+      "window_seconds": 60,
+      "group_by": "source_ip"
+    },
+    "filters": [],
+    "cooldown_seconds": 300,
+    "tags": ["reconnaissance", "port-scan"]
+  },
+  {
+    "id": "data_exfiltration",
+    "name": "Potential Data Exfiltration",
+    "description": "Large outbound data transfer detected from an internal host",
+    "enabled": true,
+    "severity": "critical",
+    "mitre": ["T1041", "T1048"],
+    "condition": {
+      "type": "threshold",
+      "field": "bytes_out",
+      "operator": ">",
+      "value": 104857600,
+      "window_seconds": 300,
+      "group_by": "source_ip"
+    },
+    "filters": [
+      { "field": "direction", "operator": "eq", "value": "outbound" }
+    ],
+    "cooldown_seconds": 600,
+    "tags": ["exfiltration", "data-loss"]
+  },
+  {
+    "id": "sql_injection",
+    "name": "SQL Injection Attempt",
+    "description": "SQL injection pattern detected in request payload",
+    "enabled": true,
+    "severity": "high",
+    "mitre": ["T1190"],
+    "condition": {
+      "type": "pattern_match",
+      "field": "message",
+      "pattern": "(union\\s+select|drop\\s+table|insert\\s+into|'\\s*or\\s*'1'\\s*=\\s*'1|;\\s*--)",
+      "operator": "matches"
+    },
+    "filters": [],
+    "cooldown_seconds": 60,
+    "tags": ["injection", "web-attack"]
+  },
+  {
+    "id": "privilege_escalation",
+    "name": "Privilege Escalation Attempt",
+    "description": "User attempting to access resources above their permission level",
+    "enabled": true,
+    "severity": "critical",
+    "mitre": ["T1068", "T1548"],
+    "condition": {
+      "type": "threshold",
+      "field": "permission_denied",
+      "operator": ">",
+      "value": 3,
+      "window_seconds": 120,
+      "group_by": "user"
+    },
+    "filters": [
+      { "field": "event_type", "operator": "in", "value": ["permission_denied", "access_denied", "Unauthorized Access"] }
+    ],
+    "cooldown_seconds": 300,
+    "tags": ["privilege", "access-control"]
+  },
+  {
+    "id": "off_hours_access",
+    "name": "Off-Hours System Access",
+    "description": "Successful login outside of normal business hours (22:00–06:00)",
+    "enabled": true,
+    "severity": "low",
+    "mitre": ["T1078", "T1133"],
+    "condition": {
+      "type": "time_window",
+      "field": "hour_of_day",
+      "operator": "outside",
+      "value": [6, 22]
+    },
+    "filters": [
+      { "field": "event_type", "operator": "in", "value": ["Successful Login", "successful_login"] }
+    ],
+    "cooldown_seconds": 3600,
+    "tags": ["access", "anomaly"]
+  },
+  {
+    "id": "repeated_errors",
+    "name": "Repeated System Errors",
+    "description": "High error rate from a single service may indicate instability or attack",
+    "enabled": true,
+    "severity": "medium",
+    "mitre": ["T1499"],
+    "condition": {
+      "type": "threshold",
+      "field": "error_count",
+      "operator": ">",
+      "value": 20,
+      "window_seconds": 60,
+      "group_by": "source"
+    },
+    "filters": [
+      { "field": "level", "operator": "eq", "value": "error" }
+    ],
+    "cooldown_seconds": 180,
+    "tags": ["stability", "errors"]
+  }
+]

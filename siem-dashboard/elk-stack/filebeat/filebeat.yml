@@ -1,0 +1,119 @@
+# ==================== Filebeat Configuration ====================
+# Beginner-friendly configuration for SIEM log collection
+
+# ==================== Filebeat Inputs ====================
+
+filebeat.inputs:
+  # System Authentication Logs
+  - type: log
+    enabled: true
+    paths:
+      # Linux authentication logs
+      - /var/log/auth.log
+      - /var/log/secure
+      # System logs
+      - /var/log/syslog
+      - /var/log/messages
+    fields:
+      log_type: system
+      log_category: authentication
+    fields_under_root: true
+    
+  # Web Server Logs (Nginx)
+  - type: log
+    enabled: true
+    paths:
+      - /var/log/nginx/access.log
+      - /var/log/nginx/error.log
+    fields:
+      log_type: web_server
+      log_category: nginx
+    fields_under_root: true
+    
+  # Web Server Logs (Apache)
+  - type: log
+    enabled: true
+    paths:
+      - /var/log/apache2/access.log
+      - /var/log/apache2/error.log
+      - /var/log/httpd/access_log
+      - /var/log/httpd/error_log
+    fields:
+      log_type: web_server
+      log_category: apache
+    fields_under_root: true
+    
+  # Docker Container Logs
+  - type: container
+    enabled: true
+    paths:
+      - /var/lib/docker/containers/*/*.log
+    fields:
+      log_type: container
+      log_category: docker
+    fields_under_root: true
+
+# ==================== Filebeat Modules ====================
+
+filebeat.config.modules:
+  path: ${path.config}/modules.d/*.yml
+  reload.enabled: false
+
+# ==================== Output Configuration ====================
+
+# Send logs to Logstash for processing
+output.logstash:
+  hosts: ["logstash:5044"]
+  
+  # Load balancing
+  loadbalance: true
+  worker: 2
+  
+  # Retry settings
+  max_retries: 3
+  timeout: 30
+
+# Alternative: Send directly to Elasticsearch (uncomment to use)
+# output.elasticsearch:
+#   hosts: ["elasticsearch:9200"]
+#   index: "filebeat-%{+yyyy.MM.dd}"
+
+# ==================== Processors ====================
+
+processors:
+  # Add host information
+  - add_host_metadata:
+      when.not.contains.tags: forwarded
+  
+  # Add Docker metadata
+  - add_docker_metadata:
+      host: "unix:///var/run/docker.sock"
+  
+  # Add cloud metadata (if running in cloud)
+  - add_cloud_metadata: ~
+  
+  # Drop empty events
+  - drop_event:
+      when:
+        equals:
+          message: ""
+
+# ==================== Logging ====================
+
+logging.level: info
+logging.to_files: true
+logging.files:
+  path: /var/log/filebeat
+  name: filebeat
+  keepfiles: 7
+  permissions: 0644
+
+# ==================== Monitoring ====================
+
+monitoring.enabled: false
+
+# ==================== HTTP Endpoint ====================
+
+http.enabled: true
+http.host: 0.0.0.0
+http.port: 5066

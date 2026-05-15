@@ -1,0 +1,27 @@
+# ─── Development overrides ────────────────────────────────────────────────────
+# This file is automatically merged by docker compose in development.
+# It exposes extra ports and mounts source code for hot-reload.
+# Do NOT use in production.
+
+version: '3.9'
+
+services:
+  # Expose Elasticsearch directly for local debugging
+  elasticsearch:
+    ports:
+      - "9200:9200"
+
+  # Expose backend directly so you can hit it without nginx
+  backend:
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: development
+    # Mount source for live reload (requires node --watch)
+    volumes:
+      - ./backend:/app
+      - /app/node_modules   # keep container's node_modules
+
+  # Expose Kibana
+  kibana:
+    profiles: []   # always start in dev (ignore the kibana profile)

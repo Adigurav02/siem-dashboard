@@ -1,0 +1,35 @@
+{
+  "index_patterns": ["logs-*", "alerts-*"],
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "refresh_interval": "5s"
+  },
+  "mappings": {
+    "dynamic": "true",
+    "properties": {
+      "@timestamp":       { "type": "date" },
+      "timestamp":        { "type": "date" },
+      "source_ip":        { "type": "ip",      "ignore_malformed": true },
+      "destination_ip":   { "type": "ip",      "ignore_malformed": true },
+      "destination_port": { "type": "integer"  },
+      "bytes_in":         { "type": "long"     },
+      "bytes_out":        { "type": "long"     },
+      "event_type": {
+        "type": "keyword",
+        "fields": { "text": { "type": "text" } }
+      },
+      "status":     { "type": "keyword" },
+      "severity":   { "type": "keyword" },
+      "level":      { "type": "keyword" },
+      "source":     { "type": "keyword", "fields": { "text": { "type": "text" } } },
+      "protocol":   { "type": "keyword" },
+      "direction":  { "type": "keyword" },
+      "normalizer": { "type": "keyword" },
+      "user":       { "type": "keyword" },
+      "message":    { "type": "text",    "fields": { "keyword": { "type": "keyword", "ignore_above": 512 } } },
+      "tags":       { "type": "keyword" },
+      "raw":        { "type": "object",  "enabled": false }
+    }
+  }
+}

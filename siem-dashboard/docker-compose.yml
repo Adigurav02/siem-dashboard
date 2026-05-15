@@ -1,0 +1,190 @@
+version: '3.9'
+
+# ─── SIEM Dashboard — Full Stack ──────────────────────────────────────────────
+# Services:
+#   frontend      React SPA served by nginx (port 80)
+#   backend       Node.js API + WebSocket (port 3001, internal only)
+#   elasticsearch Elasticsearch 8.x (port 9200, internal only)
+#   logstash      Log processing pipeline (ports 5044, 5045)
+#   filebeat      Log collector (no exposed ports)
+#   kibana        Optional Kibana UI (port 5601)
+#
+# Usage:
+#   docker compose up -d                  # start all services
+#   docker compose up -d frontend backend # start only app stack
+#   docker compose logs -f backend        # tail backend logs
+#   docker compose down -v                # stop and remove volumes
+
+services:
+
+  # ── Frontend (React + nginx) ───────────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+        VITE_WS_URL:       ${VITE_WS_URL:-}
+    container_name: siem-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - siem-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ── Backend (Node.js API) ──────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: siem-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV:            production
+      PORT:                3001
+      ELASTICSEARCH_URL:   http://elasticsearch:9200
+      CORS_ORIGIN:         ${CORS_ORIGIN:-http://localhost}
+    # Port 3001 is NOT exposed to the host — nginx proxies to it internally
+    expose:
+      - "3001"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - siem-network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 20s
+      retries: 3
+    # Resource limits — adjust for your host
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 128M
+
+  # ── Elasticsearch ──────────────────────────────────────────────────────────
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.0
+    container_name: siem-elasticsearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - cluster.name=siem-cluster
+      - node.name=siem-node-1
+      - bootstrap.memory_lock=true
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    # Port 9200 is NOT exposed to the host in production
+    expose:
+      - "9200"
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    networks:
+      - siem-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9200/_cluster/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  # ── Logstash ───────────────────────────────────────────────────────────────
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.13.0
+    container_name: siem-logstash
+    restart: unless-stopped
+    volumes:
+      - ./elk-stack/logstash/pipeline:/usr/share/logstash/pipeline:ro
+      - ./elk-stack/logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro
+      - ./elk-stack/logstash/templates:/usr/share/logstash/templates:ro
+    ports:
+      - "5044:5044"   # Beats input
+      - "5045:5045"   # HTTP input (direct log ingestion)
+    environment:
+      - "LS_JAVA_OPTS=-Xms256m -Xmx256m"
+      - ELASTICSEARCH_HOST=elasticsearch
+      - ELASTICSEARCH_USER=elastic
+      - ELASTICSEARCH_PASSWORD=${ELASTICSEARCH_PASSWORD:-changeme}
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - siem-network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9600 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 5
+
+  # ── Filebeat ───────────────────────────────────────────────────────────────
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.13.0
+    container_name: siem-filebeat
+    restart: unless-stopped
+    user: root
+    volumes:
+      - ./elk-stack/filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - /var/log:/var/log:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - filebeat-data:/usr/share/filebeat/data
+    command: filebeat -e -strict.perms=false
+    depends_on:
+      logstash:
+        condition: service_healthy
+    networks:
+      - siem-network
+
+  # ── Kibana (optional — comment out if not needed) ──────────────────────────
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.13.0
+    container_name: siem-kibana
+    restart: unless-stopped
+    ports:
+      - "${KIBANA_PORT:-5601}:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - SERVER_NAME=siem-kibana
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - siem-network
+    profiles:
+      - kibana   # only starts with: docker compose --profile kibana up
+
+# ─── Volumes ──────────────────────────────────────────────────────────────────
+volumes:
+  elasticsearch-data:
+    driver: local
+  filebeat-data:
+    driver: local
+
+# ─── Networks ─────────────────────────────────────────────────────────────────
+networks:
+  siem-network:
+    driver: bridge

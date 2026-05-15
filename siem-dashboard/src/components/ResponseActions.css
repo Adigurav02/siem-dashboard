@@ -1,0 +1,285 @@
+/* ─── Wrapper ────────────────────────────────────────────────────────────────── */
+.ra-wrap {
+  border: 1px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface-2);
+}
+
+/* ─── Header ─────────────────────────────────────────────────────────────────── */
+.ra-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--ease-fast);
+}
+
+.ra-header:hover { background: var(--color-border-soft); }
+
+.ra-header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ra-header-icon {
+  color: var(--color-text-muted);
+  display: flex;
+}
+
+.ra-header-title {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+
+.ra-count {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-blue-light);
+  color: var(--color-blue);
+  font-family: var(--font-mono);
+}
+
+.ra-chevron {
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+/* ─── Badges row ─────────────────────────────────────────────────────────────── */
+.ra-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  border-top: 1px solid var(--color-border-soft);
+}
+
+/* ─── Compact mode ───────────────────────────────────────────────────────────── */
+.ra-compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ra-more {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+  align-self: center;
+}
+
+/* ─── Action badge ───────────────────────────────────────────────────────────── */
+.ra-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  border: 1px solid;
+  cursor: default;
+  position: relative;
+  white-space: nowrap;
+  letter-spacing: .2px;
+  transition: opacity var(--ease-fast);
+}
+
+.ra-badge:hover { opacity: .85; }
+
+.ra-badge-icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Simulated dot */
+.ra-sim-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .5;
+  margin-left: 2px;
+  flex-shrink: 0;
+}
+
+/* ─── Badge tooltip ──────────────────────────────────────────────────────────── */
+.ra-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  background: var(--color-text-primary);
+  color: #fff;
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  min-width: 200px;
+  max-width: 260px;
+  pointer-events: none;
+  animation: fadeIn 100ms ease both;
+  box-shadow: var(--shadow-lg);
+}
+
+.ra-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--color-text-primary);
+}
+
+.ra-tt-action {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.ra-tt-desc {
+  font-size: var(--text-xs);
+  color: #cbd5e1;
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+.ra-tt-target {
+  font-size: var(--text-xs);
+  color: #94a3b8;
+}
+
+.ra-tt-target code {
+  font-family: var(--font-mono);
+  color: #7dd3fc;
+}
+
+.ra-tt-time {
+  font-size: 10px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.ra-tt-sim {
+  font-size: 10px;
+  color: var(--color-amber);
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid rgba(255,255,255,.1);
+}
+
+/* ─── Manual panel ───────────────────────────────────────────────────────────── */
+.ra-manual-panel {
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border-soft);
+  background: var(--color-surface);
+  animation: slideUp var(--ease-base) both;
+}
+
+.ra-manual-title {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  margin-bottom: var(--space-3);
+}
+
+.ra-manual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.ra-manual-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 7px var(--space-3);
+  background: var(--btn-bg, var(--color-surface-2));
+  color: var(--btn-color, var(--color-text-secondary));
+  border: 1.5px solid var(--btn-color, var(--color-border));
+  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: all var(--ease-fast);
+  white-space: nowrap;
+  opacity: .85;
+}
+
+.ra-manual-btn:hover:not(:disabled) {
+  opacity: 1;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0,0,0,.1);
+}
+
+.ra-manual-btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.ra-btn-icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ra-btn-spinner {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  flex-shrink: 0;
+}
+
+/* ─── Feedback ───────────────────────────────────────────────────────────────── */
+.ra-feedback {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  margin-bottom: var(--space-3);
+  animation: fadeIn var(--ease-base) both;
+}
+
+.ra-feedback-success {
+  background: var(--color-green-light);
+  color: var(--color-green);
+  border: 1px solid var(--color-green-mid);
+}
+
+.ra-feedback-error {
+  background: var(--color-red-light);
+  color: var(--color-red);
+  border: 1px solid var(--color-red-mid);
+}
+
+.ra-sim-note {
+  font-weight: var(--weight-normal);
+  opacity: .7;
+}
+
+/* ─── Disclaimer ─────────────────────────────────────────────────────────────── */
+.ra-sim-disclaimer {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-amber-light);
+  border: 1px solid var(--color-amber-mid);
+  border-radius: var(--radius-sm);
+  line-height: 1.5;
+}
